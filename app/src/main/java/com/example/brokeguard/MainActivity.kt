@@ -13,8 +13,15 @@ class MainActivity : AppCompatActivity() {
     private var nfcAdapter: android.nfc.NfcAdapter? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+
+
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        val btnSelectApps = findViewById<Button>(R.id.btnSelectApps)
+        btnSelectApps.setOnClickListener {
+            startActivity(Intent(this, AppSelectionActivity::class.java))
+        }
 
         nfcAdapter = android.nfc.NfcAdapter.getDefaultAdapter(this)
         if (nfcAdapter == null) {

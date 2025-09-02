@@ -13,4 +13,9 @@
         android:layout_width="match_parent" android:layout_height="wrap_content"/>
     <Button android:id="@+id/btnTestLock" android:text="Show lock overlay (test)"
         android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    <Button
+        android:id="@+id/btnSelectApps"
+        android:text="Select Apps to Lock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
 </LinearLayout>

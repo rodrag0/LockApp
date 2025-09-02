@@ -7,6 +7,13 @@
     <uses-feature
         android:name="android.hardware.camera"
         android:required="false" />
+    <queries>
+        <!-- Query all apps that can be launched -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="true"
@@ -28,6 +35,7 @@
         </activity>
 
         <activity android:name=".QrScanActivity" android:exported="false"/>
+        <activity android:name=".AppSelectionActivity" android:exported="false"/>
 
         <service
             android:name=".GuardService"
