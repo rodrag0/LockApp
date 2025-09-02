@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">BrokeGuard</string>
+    <string name="accessibility_desc">Blocks selected apps until QR/NFC is scanned.</string>
+</resources>
