@@ -8,6 +8,14 @@ import android.os.Bundle
 import android.provider.Settings
 import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
+import android.app.PendingIntent
+import android.content.IntentFilter
+import android.nfc.NfcAdapter          // ✅ added
+import android.nfc.NdefMessage        // ✅ added
+import android.nfc.NdefRecord         // ✅ added
+import android.nfc.tech.Ndef
+
+
 
 class MainActivity : AppCompatActivity() {
     private var nfcAdapter: android.nfc.NfcAdapter? = null
@@ -66,6 +74,26 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        nfcAdapter?.let { adapter ->
+            val intent = Intent(this, javaClass).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            val pendingIntent = PendingIntent.getActivity(
+                this, 0, intent,
+                PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+            val filters = arrayOf(IntentFilter(NfcAdapter.ACTION_NDEF_DISCOVERED))
+            val techs = arrayOf(arrayOf<String>(Ndef::class.java.name))
+
+            adapter.enableForegroundDispatch(this, pendingIntent, filters, techs)
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        nfcAdapter?.disableForegroundDispatch(this)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
 
@@ -85,17 +113,21 @@ class MainActivity : AppCompatActivity() {
         if (UnlockVerifier.isValid(this, text)) {
             UnlockVerifier.grant(this, minutes = 15)
             LockOverlay.hide(this)
-            showMsg("Unlocked by NFC.")
+            showMsg("✅ Unlocked by NFC.")
+        } else {
+            showMsg("❌ Wrong tag: $text")
         }
     }
 
     private fun android.nfc.NdefRecord.toText(): String? {
         return try {
             val payload = payload
-            val langLen = payload[0].toInt() and 63
-            String(payload, 1 + langLen, payload.size - 1 - langLen, charset("UTF-8"))
+            val langLen = payload[0].toInt() and 63   // length of language code
+            val text = String(payload, 1 + langLen, payload.size - 1 - langLen, Charsets.UTF_8)
+            text.trim()  // 🔑 ensures no leftover spaces or prefixes
         } catch (_: Exception) { null }
     }
+
 
     private fun showMsg(msg: String) =
         AlertDialog.Builder(this).setMessage(msg).setPositiveButton("OK", null).show()
